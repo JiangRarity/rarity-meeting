@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="violet-gray" data-themes="violet-gray">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12-16 实习汇报 · 网页滑动版</title>
+<link rel="stylesheet" href="./_shared/fonts.css">
+<link rel="stylesheet" href="./_shared/base.css">
+<link id="theme-link" rel="stylesheet" href="./_shared/themes/violet-gray.css">
+<link rel="stylesheet" href="./_shared/decorations.css">
+<link rel="stylesheet" href="./_shared/animations/animations.css">
+<link rel="stylesheet" href="./_shared/reading.css">
+<link rel="stylesheet" href="./_shared/vertical.css">
+<link rel="stylesheet" href="./_shared/hljs/hljs-tokyo-night-dark.min.css">
+<style>
+/* ===== 代码块 ===== */
+.code-wrap{background:#2B2640;border-radius:var(--radius);padding:18px 24px;overflow-x:auto;margin-top:14px;border:1px solid rgba(155,135,201,.18)}
+.code-wrap pre{margin:0}
+.code-wrap code{font-family:var(--font-mono);font-size:15px;line-height:1.62;color:#E7E3F3;background:none;padding:0;white-space:pre}
+.code-wrap.compact-code code{font-size:12.5px;line-height:1.5}
+.code-wrap.compact-code{padding:14px 20px}
+
+/* ===== 表格 ===== */
+.table-wrap{overflow-x:auto;margin-top:16px}
+.t.dense{font-size:13.5px}
+.t.dense th,.t.dense td{padding:9px 13px}
+
+/* ===== 图片：按原尺寸比例排版（学术期刊式，不统一 16:9 裁切） ===== */
+.figure{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:6px}
+.figure-box{width:100%;display:flex;justify-content:center;overflow:hidden;border-radius:var(--radius);border:1px solid var(--border);background:#fff}
+.figure-box img{display:block;width:100%;height:auto}
+/* 高图/超高图：按高度约束、宽度自适应并居中，不裁切不拉伸 */
+.figure.fit-h .figure-box img{width:auto;max-width:100%;max-height:var(--fig-h,60vh)}
+.figure figcaption{font-size:14px;line-height:1.55;color:var(--text-3);text-align:center;max-width:68ch}
+.figure-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:8px;align-items:start}
+.figure-grid .figure figcaption{font-size:13px}
+.figure-missing{width:100%;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;text-align:center;border:1.5px dashed rgba(155,135,201,.45);border-radius:var(--radius);background:linear-gradient(135deg,rgba(243,239,248,.92),rgba(255,255,255,.92))}
+.figure-missing .fm-tag{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.figure-missing .fm-name{font-family:var(--font-mono);font-size:13px;color:var(--text-2);word-break:break-all}
+.figure-missing .fm-desc{font-size:15px;line-height:1.55;color:var(--text-3);max-width:34ch}
+
+/* ===== 顶部板块 Tab 栏 ===== */
+.section-tabs{
+  position:fixed;top:0;left:0;right:0;z-index:9998;
+  height:60px;background:rgba(255,255,255,.95);backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(155,135,201,.15);
+  display:flex;align-items:center;padding:0 48px;
+  transition:opacity .3s;
+}
+.section-tabs .brand{
+  font-family:'Noto Serif SC','Crimson Pro',serif;
+  font-weight:700;font-size:18px;color:#2E2840;
+  margin-right:48px;flex-shrink:0;
+}
+.section-tabs .tabs{display:flex;gap:4px;margin-left:auto}
+.section-tabs .tab{
+  position:relative;cursor:pointer;user-select:none;
+  padding:18px 20px;font-size:14px;font-weight:500;
+  color:#9A93AE;letter-spacing:.02em;
+  transition:color .2s;
+  background:none;border:none;box-shadow:none;backdrop-filter:none;
+}
+.section-tabs .tab:hover{color:#5E5676;box-shadow:none}
+.section-tabs .tab.active{color:#2E2842;font-weight:600;background:none;border:none;box-shadow:none}
+.section-tabs .tab.active::after{
+  content:'';position:absolute;left:20px;right:20px;bottom:-1px;
+  height:3px;background:linear-gradient(90deg,#9B87C9,#B5A2D6);
+  border-radius:2px;
+}
+.section-tabs.hidden{opacity:0;pointer-events:none}
+
+/* ===== 右下角导航胶囊 ===== */
+.deck-nav{
+  position:fixed;bottom:24px;right:36px;z-index:9998;
+  display:flex;align-items:center;gap:2px;
+  padding:6px 10px;border-radius:100px;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
+  border:1px solid rgba(155,135,201,.15);
+  box-shadow:0 2px 8px rgba(155,135,201,.08);
+  transition:opacity .3s;user-select:none;
+}
+.deck-nav .nav-btn{
+  width:36px;height:36px;border-radius:50%;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  border:none;background:transparent;cursor:pointer;
+  color:#5E5676;font-size:20px;font-weight:700;line-height:1;
+  transition:background .2s,color .2s;
+}
+.deck-nav .nav-btn:hover:not(:disabled){background:rgba(155,135,201,.14);color:#2E2840}
+.deck-nav .nav-btn:disabled{opacity:.26;cursor:default}
+.deck-nav .nav-count{
+  min-width:82px;padding:0 6px;text-align:center;
+  font-family:'JetBrains Mono','Fira Code',monospace;
+  font-size:14px;font-weight:600;letter-spacing:.05em;
+  color:#5E5676;font-variant-numeric:tabular-nums;
+}
+.deck-nav .nav-count .cur{color:#9B87C9;font-size:16px;font-weight:700}
+.deck-nav.hidden{opacity:0;pointer-events:none}
+/* 网页滑动版不显示导航胶囊 */
+body.scroll-page .deck-nav{display:none!important}
+
+@media(max-width:1100px){
+  .deck-nav{right:18px;bottom:18px;padding:4px 8px}
+  .deck-nav .nav-btn{width:32px;height:32px}
+}
+</style>
+</head>
+<body class="scroll-page" data-themes="violet-gray">
+<deck-stage>
+
+<!-- ===================== 封面 ===================== -->
+<div class="scroll-frame">
+<section class="slide" data-section="" data-deck-label="Cover" style="padding:0">
+  <div class="cover-bg"><div class="placeholder"></div></div>
+  <div class="cover-scrim"></div>
+  <div class="cover-content">
+    <div class="eyebrow">实习汇报 · 2026.12</div>
+    <h1 class="h1 mt-s">本阶段实习汇报</h1>
+    <p class="lede">业务认知 → 工具学习 → 支持性工作 → 阶段体会与下一步计划</p>
+    <div class="row mt-l wrap" style="gap:12px">
+      <span class="pill">蒋瑞 · 2027届本科生</span>
+      <span class="pill">运营部 · 数据分析实习生</span>
+      <span class="pill">金蝶 ERP · 灵基 Lingee</span>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ===================== 目录 ===================== -->
+<div class="scroll-frame">
+<section class="slide" data-section="" data-deck-label="目录">
+  <div class="kicker">CONTENTS · 目录</div>
+  <h2 class="h2 mt-s">本次汇报内容</h2>
+  <div class="grid g2 mt-l" style="gap:16px 32px">
+    <div class="card card-soft"><div class="kicker">01</div><h4 class="h4 mt-s">个人基本情况与实习定位</h4><p class="dim2" style="margin:4px 0 0;font-size:15px">基本信息 · 教育背景 · 技能方向 · 阶段目标</p></div>
+    <div class="card card-soft"><div class="kicker">02</div><h4 class="h4 mt-s">业务与产品线认知</h4><p class="dim2" style="margin:4px 0 0;font-size:15px">公司定位 · 灵基位置 · 业务链路</p></div>
+    <div class="card card-soft"><div class="kicker">03</div><h4 class="h4 mt-s">学习工具与学习内容</h4><p class="dim2" style="margin:4px 0 0;font-size:15px">工具准备 · 学习内容 · 学习方式</p></div>
+    <div class="card card-soft"><div class="kicker">04</div><h4 class="h4 mt-s">本阶段支持性工作</h4><p class="dim2" style="margin:4px 0 0;font-size:15px">验收文档 · sHR-Cloud 工作流 · 灵基产品线</p></div>
+    <div class="card card-soft"><div class="kicker">05</div><h4 class="h4 mt-s">实习体会</h4><p class="dim2" style="margin:4px 0 0;font-size:15px">业务认知 · 交付规范 · 团队要求</p></div>
+    <div class="card card-soft"><div class="kicker">06</div><h4 class="h4 mt-s">下一步计划</h4><p class="dim2" style="margin:4px 0 0;font-size:15px">短期计划 · 中期计划</p></div>
+  </div>
+</section>
+</div>
+
+<!-- ===================== 板块 1 ===================== -->
+<div class="scroll-frame">
+<section class="slide center tc deco-ambient-purple" data-section="1" data-section-label="基本情况" data-deck-label="Section 01">
+  <div>
+    <div class="kicker">Section 01</div>
+    <h1 class="h1">个人基本情况与实习定位</h1>
+    <div class="divider-accent"></div>
+    <p class="lede">基本信息 · 教育背景 · 技能方向 · 实习定位与本阶段目标</p>
+  </div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="1" data-section-label="基本情况" data-deck-label="1.1 个人基本情况与实习定位">
+  <div class="kicker">1.1 · 个人基本情况与实习定位</div>
+  <h3 class="h3 mt-s" style="font-size:26px">个人简介 · 教育背景 · 技能方向 · 实习定位</h3>
+  <div class="grid g2 mt-m" style="gap:26px;align-items:start">
+    <div>
+      <div class="grid" style="grid-template-columns:96px 1fr;gap:14px;align-items:center">
+        <figure class="figure fit-h" style="--fig-h:132px;margin:0">
+          <div class="figure-box"><img src="./assets/蒋瑞.jpg" alt="证件照"></div>
+        </figure>
+        <ul class="stack" style="padding-left:16px;color:var(--text-2);font-size:14.5px;line-height:1.6">
+          <li><b>蒋瑞</b> · 2027届本科生</li>
+          <li>运营部 · 数据分析实习生</li>
+          <li>开发部 数据分析 / Python 开发方向</li>
+        </ul>
+      </div>
+      <h4 class="h4" style="color:var(--text-2);font-size:15.5px;margin-top:12px">教育背景</h4>
+      <ul class="stack" style="padding-left:16px;color:var(--text-2);font-size:14.5px;line-height:1.6;margin-top:6px">
+        <li>西华师范大学 ｜ 软件工程 ｜ 本科 ｜ 2023.09—至今</li>
+        <li>西北大学 ｜ 软件工程 ｜ 硕士 ｜ 推免录取</li>
+      </ul>
+      <h4 class="h4" style="color:var(--text-2);font-size:15.5px;margin-top:12px">本科学习情况</h4>
+      <div class="grid g3" style="gap:8px;margin-top:8px">
+        <div class="card card-accent" style="padding:10px"><div class="kicker" style="font-size:11px">GPA</div><div style="font-size:26px;font-weight:800;line-height:1.1">3.51<span style="font-size:13px;font-weight:400;opacity:.5">/5.0</span></div></div>
+        <div class="card card-accent" style="padding:10px"><div class="kicker" style="font-size:11px">综合排名</div><div style="font-size:26px;font-weight:800;line-height:1.1">9<span style="font-size:13px;font-weight:400;opacity:.5">/268</span></div><div class="dim2" style="font-size:11px">前 4%</div></div>
+        <div class="card card-accent" style="padding:10px"><div class="kicker" style="font-size:11px">综合成绩</div><div style="font-size:26px;font-weight:800;line-height:1.1">85.26<span style="font-size:13px;font-weight:400;opacity:.5">/100</span></div></div>
+      </div>
+      <ul class="stack" style="padding-left:16px;color:var(--text-2);font-size:14px;line-height:1.55;margin-top:8px">
+        <li>CET-4、CET-6；国家励志奖学金 2 次、专业奖学金 6 学期</li>
+        <li>学科竞赛国家级奖项 2 项、省级奖项 6 项</li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="h4" style="color:var(--text-2);font-size:15.5px">技能方向</h4>
+      <div class="grid" style="gap:7px;margin-top:8px">
+        <div class="card card-soft" style="padding:9px 12px"><h4 class="h4" style="font-size:14px">数据分析与处理</h4><p class="dim" style="margin:3px 0 0;font-size:13px;line-height:1.5">Python（Pandas / NumPy / Matplotlib）、SQL、Excel、SPSS、MATLAB；数据清洗、特征工程、统计分析、可视化与报告。</p></div>
+        <div class="card card-soft" style="padding:9px 12px"><h4 class="h4" style="font-size:14px">统计与机器学习</h4><p class="dim" style="margin:3px 0 0;font-size:13px;line-height:1.5">数学建模省一；分类、聚类、时间序列、生存分析；具备从数据处理、模型构建到结果分析的完整实践。</p></div>
+        <div class="card card-soft" style="padding:9px 12px"><h4 class="h4" style="font-size:14px">AI 工具与工作流</h4><p class="dim" style="margin:3px 0 0;font-size:13px;line-height:1.5">Claude Code、Codex 辅助信息检索、需求拆解、代码与报告；Vibe Coding 实践，对 AI Skill、Agent 与自动化工作流有实际应用与理解。</p></div>
+        <div class="card card-soft" style="padding:9px 12px"><h4 class="h4" style="font-size:14px">编程与算法</h4><p class="dim" style="margin:3px 0 0;font-size:13px;line-height:1.5">Python 专业课 94 分；蓝桥杯 Python 大学 B 组省二等奖、ACM-ICPC 重庆市大学生程序设计竞赛铜牌。</p></div>
+      </div>
+      <h4 class="h4" style="color:var(--text-2);font-size:15.5px;margin-top:12px">实习定位与本阶段目标</h4>
+      <ul class="stack" style="padding-left:16px;color:var(--text-2);font-size:14px;line-height:1.55;margin-top:6px">
+        <li>了解 ERP 业务场景，学习数据分析与 Python 在业务中的应用</li>
+        <li>逐步熟悉公司产品线（含灵基 Lingee）与实施服务流程</li>
+        <li>补齐产品线学习，形成可展示的学习产出，明确后续在开发部参与实际项目的切入方向</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ===================== 板块 2 ===================== -->
+<div class="scroll-frame">
+<section class="slide center tc deco-ambient-purple" data-section="2" data-section-label="业务认知" data-deck-label="Section 02">
+  <div>
+    <div class="kicker">Section 02</div>
+    <h1 class="h1">业务与产品线认知</h1>
+    <div class="divider-accent"></div>
+    <p class="lede">公司业务定位 · 灵基 Lingee 的位置 · 我理解的业务链路</p>
+  </div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="2" data-section-label="业务认知" data-deck-label="2.1 公司业务定位">
+  <div class="kicker">2.1 · 公司业务定位</div>
+  <h3 class="h3 mt-s">金蝶 ERP 代理与实施服务商</h3>
+  <ul class="stack" style="padding-left:22px;color:var(--text-2);font-size:18px;line-height:1.8;margin-top:18px">
+    <li>以<b>金蝶 ERP 代理与实施服务</b>为核心的中小型 IT 服务商</li>
+    <li>陕西鑫盛博海成立于 2004 年，是金蝶在陕西的合作伙伴</li>
+    <li>业务不只软件销售，还包括实施服务、管理咨询、IT 整合解决方案，以及面向企业和政务的信息化咨询与培训</li>
+  </ul>
+  <div class="grid g2" style="gap:24px;margin-top:24px">
+    <div class="card card-accent"><h4 class="h4">整体以实施服务为主</h4><p class="dim" style="margin:8px 0 0;font-size:16px;line-height:1.65">核心能力在于把金蝶标准产品落到具体企业业务场景，完成配置、实施、系统对接和后续支持。</p></div>
+    <div class="card card-soft"><h4 class="h4">我的岗位切入点</h4><p class="dim" style="margin:8px 0 0;font-size:16px;line-height:1.65">在实施服务链路中，数据分析 / Python 开发可在数据整理、接口与数据流、报表分析等环节发挥作用。</p></div>
+  </div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="2" data-section-label="业务认知" data-deck-label="2.2 灵基位置">
+  <div class="kicker">2.2 · 灵基 Lingee 在产品线中的位置</div>
+  <h3 class="h3 mt-s">产品线中偏「上层智能化」的一层</h3>
+  <div class="grid g2 mt-m" style="gap:34px;align-items:center">
+    <figure class="figure fit-h">
+      <div class="figure-box"><img src="./assets/Pasted image 20261218154815.png" alt="灵基 Lingee 架构"></div>
+      <figcaption>灵基 Lingee 在 ERP 之上的 AI 原生能力定位</figcaption>
+    </figure>
+    <ul class="stack" style="padding-left:20px;color:var(--text-2);font-size:17px;line-height:1.7">
+      <li>金蝶的<b>企业智能体操作系统</b>，不是替代 ERP，而是在 ERP 之上增加 AI 原生能力</li>
+      <li>三大板块：<b>工作（Work）· 管理（Manage）· 开发（Build）</b>，分别面向全员任务执行、管理层组织协同、开发者智能体搭建</li>
+      <li>通过 ERP 连接器与 MCP / API 与金蝶 ERP 系统对接</li>
+      <li>ERP 是底层业务系统；代理这条产品线意味着还需具备把 AI 智能体接入客户实际业务流程的能力</li>
+    </ul>
+  </div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="2" data-section-label="业务认知" data-deck-label="2.3 业务链路">
+  <div class="kicker">2.3 · 我理解的业务链路</div>
+  <h3 class="h3 mt-s">从产品到交付的全链路</h3>
+  <div class="steps" style="margin-top:38px;grid-template-columns:repeat(5,1fr)">
+    <div class="step"><div class="num">1</div><h4>金蝶产品<br>（含灵基）</h4><p>标准产品与 AI 能力</p></div>
+    <div class="step"><div class="num">2</div><h4>客户业务场景</h4><p>落到具体企业场景</p></div>
+    <div class="step"><div class="num">3</div><h4>实施配置 /<br>系统对接</h4><p>配置、实施、对接</p></div>
+    <div class="step"><div class="num">4</div><h4>开发与<br>数据支持</h4><p>报表、接口、数据流</p></div>
+    <div class="step"><div class="num">5</div><h4>验收交付与<br>持续服务</h4><p>交付与后续支持</p></div>
+  </div>
+  <div class="alert info" style="margin-top:34px;font-size:17px">在这条链路中，开发部 / 数据分析岗位可能承担：数据整理与核对、接口与数据流支持、报表或分析逻辑实现、系统测试与文档配合等环节。</div>
+</section>
+</div>
+
+<!-- ===================== 板块 3 ===================== -->
+<div class="scroll-frame">
+<section class="slide center tc deco-ambient-purple" data-section="3" data-section-label="工具与学习" data-deck-label="Section 03">
+  <div>
+    <div class="kicker">Section 03</div>
+    <h1 class="h1">学习工具与学习内容</h1>
+    <div class="divider-accent"></div>
+    <p class="lede">工具准备 · 学习内容 · 学习方式</p>
+  </div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="3" data-section-label="工具与学习" data-deck-label="3.1 工具准备">
+  <div class="kicker">3.1 · 工具准备</div>
+  <h3 class="h3 mt-s">本阶段使用的四类工具</h3>
+  <div class="grid g2 mt-m" style="gap:18px 24px">
+    <div class="card card-soft"><h4 class="h4">Obsidian</h4><p class="dim" style="margin:8px 0 0;font-size:16px;line-height:1.6">用于资料整理与知识记录。</p></div>
+    <div class="card card-soft"><h4 class="h4">Trae</h4><p class="dim" style="margin:8px 0 0;font-size:16px;line-height:1.6">作为 AI 辅助工具，用于学习辅助与代码相关支持。</p></div>
+    <div class="card card-soft"><h4 class="h4">Python</h4><p class="dim" style="margin:8px 0 0;font-size:16px;line-height:1.6">用于数据分析基础学习与练习。</p></div>
+    <div class="card card-soft"><h4 class="h4">WorkBuddy</h4><p class="dim" style="margin:8px 0 0;font-size:16px;line-height:1.6">用于整理文档、制作汇报文件。</p></div>
+  </div>
+  <div class="alert info" style="margin-top:22px;font-size:16.5px">AI 工具在本阶段主要作为学习与资料整理的辅助手段，不作为汇报重点。</div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="3" data-section-label="工具与学习" data-deck-label="3.2 学习内容与方式">
+  <div class="kicker">3.2–3.3 · 学习内容与方式</div>
+  <h3 class="h3 mt-s">学什么 · 怎么学</h3>
+  <div class="grid g2 mt-m" style="gap:32px;align-items:start">
+    <div class="card"><h4 class="h4">学习内容</h4>
+      <ul class="stack" style="padding-left:20px;color:var(--text-2);font-size:18px;line-height:1.8;margin-top:12px">
+        <li>数据分析相关视频与资料</li>
+        <li>灵基产品介绍与演示视频</li>
+        <li>sHR-Cloud 相关流程图的绘制学习</li>
+      </ul>
+    </div>
+    <div class="card"><h4 class="h4">学习方式</h4>
+      <ul class="stack" style="padding-left:20px;color:var(--text-2);font-size:18px;line-height:1.8;margin-top:12px">
+        <li>观看视频与产品演示</li>
+        <li>整理文档与资料</li>
+        <li>记录学习过程中的问题</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ===================== 板块 4 ===================== -->
+<div class="scroll-frame">
+<section class="slide center tc deco-ambient-purple" data-section="4" data-section-label="支持性工作" data-deck-label="Section 04">
+  <div>
+    <div class="kicker">Section 04</div>
+    <h1 class="h1">本阶段支持性工作</h1>
+    <div class="divider-accent"></div>
+    <p class="lede">验收文档整理 · sHR-Cloud 工作流 · 灵基产品线学习</p>
+  </div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="4" data-section-label="支持性工作" data-deck-label="4.1 验收文档整理">
+  <div class="kicker">4.1 · 验收文档整理</div>
+  <h3 class="h3 mt-s">验收资料整理与交付规范</h3>
+  <div class="grid g2 mt-m" style="gap:34px;align-items:center">
+    <figure class="figure fit-h">
+      <div class="figure-box"><img src="./assets/Pasted image 20261218155554.png" alt="验收文档整理"></div>
+      <figcaption>本阶段整理的验收资料（正式文档与修改版）</figcaption>
+    </figure>
+    <div>
+      <p class="dim" style="font-size:17px;line-height:1.7">整理了以下验收资料，包含正式文档与修改版。整理方式包括：</p>
+      <ul class="stack" style="padding-left:20px;color:var(--text-2);font-size:17px;line-height:1.7;margin-top:12px">
+        <li>修改字体、修改页眉</li>
+        <li>核对页码、整理顺序</li>
+        <li>打印文件</li>
+      </ul>
+      <p class="dim" style="font-size:16px;line-height:1.7;margin-top:14px">实际业务场景更强调文档规范、版本区分、页眉页码、顺序完整性和打印交付等细节。</p>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="4" data-section-label="支持性工作" data-deck-label="4.2 sHR-Cloud 学习内容">
+  <div class="kicker">4.2 · sHR-Cloud 工作流</div>
+  <h3 class="h3 mt-s">工作流四要素与搭前四问</h3>
+  <div class="grid g2 mt-m" style="gap:26px;align-items:start">
+    <div>
+      <h4 class="h4" style="color:var(--text-2)">工作流四要素</h4>
+      <div class="table-wrap" style="margin-top:10px">
+        <table class="t dense">
+          <thead><tr><th>要素</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><b>单据</b></td><td>流程流转的业务载体</td></tr>
+            <tr><td><b>节点</b></td><td>流程中的处理环节</td></tr>
+            <tr><td><b>审批人规则</b></td><td>谁来处理该节点</td></tr>
+            <tr><td><b>流转条件</b></td><td>决定下一步走向</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h4 class="h4" style="color:var(--text-2)">搭前四问</h4>
+      <div class="table-wrap" style="margin-top:10px">
+        <table class="t dense">
+          <thead><tr><th>问题</th><th>要明确的内容</th></tr></thead>
+          <tbody>
+            <tr><td><b>字段选择</b></td><td>用哪些业务字段</td></tr>
+            <tr><td><b>审批层级 / 来源</b></td><td>层级与审批人来源</td></tr>
+            <tr><td><b>生效组织</b></td><td>流程在哪些组织生效</td></tr>
+            <tr><td><b>结果回流方向</b></td><td>处理结果回流到哪里</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <p class="dim2" style="font-size:15.5px;margin-top:18px">审批人取数方式：职员角色、职位角色、组织角色、固定人员、工作流角色、变量参与人等。</p>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="4" data-section-label="支持性工作" data-deck-label="4.2 sHR-Cloud 关键理解与产出">
+  <div class="kicker">4.2 · sHR-Cloud 工作流</div>
+  <h3 class="h3 mt-s">关键理解与阶段产出</h3>
+  <div class="grid g2 mt-m" style="gap:34px;align-items:center">
+    <figure class="figure fit-h">
+      <div class="figure-box"><img src="./assets/Pasted image 20261218155841.png" alt="sHR-Cloud 工作流学习知识卡"></div>
+      <figcaption>阶段产出：sHR-Cloud 工作流学习知识卡</figcaption>
+    </figure>
+    <div>
+      <p class="dim" style="font-size:16.5px;line-height:1.7">工作流主要解决三类问题：<b>单据自动流转</b>、<b>审批责任可追溯</b>、<b>规则自动执行</b>。</p>
+      <ul class="stack" style="padding-left:20px;color:var(--text-2);font-size:16px;line-height:1.65;margin-top:12px">
+        <li>组织范围与数据回流最容易遗漏</li>
+        <li>职位角色比职员角色更稳定；变量参与人依赖单据字段与组织汇报关系</li>
+        <li>异常排查：先定性，再按数据层 → 规则层 → 取数层 → 权限层 → 集成层分层排查</li>
+        <li>通过单点验证与留痕闭环提高处理效率</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="4" data-section-label="支持性工作" data-deck-label="4.3 灵基定位与核心板块">
+  <div class="kicker">4.3 · 灵基产品线学习</div>
+  <h3 class="h3 mt-s">产品定位与核心板块</h3>
+  <div class="figure-grid" style="grid-template-columns:repeat(2,1fr);max-width:860px;margin-left:auto;margin-right:auto">
+    <figure class="figure fit-h"><div class="figure-box"><img src="./assets/Pasted image 20261218160030.png" alt="灵基产品介绍与演示视频"></div><figcaption>灵基产品介绍与演示视频（一）</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219100353.png" alt="灵基产品演示视频"></div><figcaption>灵基产品介绍与演示视频（二）</figcaption></figure>
+  </div>
+  <div class="grid g3" style="gap:18px;margin-top:20px">
+    <div class="card card-accent"><h4 class="h4">开发 Build</h4><p class="dim" style="margin:6px 0 0;font-size:14.5px;line-height:1.55">创建能力：原型探索、应用开发、技能开发、智能体开发四类入口。</p></div>
+    <div class="card card-accent"><h4 class="h4">工作 Work</h4><p class="dim" style="margin:6px 0 0;font-size:14.5px;line-height:1.55">运行能力：用户在这里调用已上线的应用、技能和智能体。</p></div>
+    <div class="card card-accent"><h4 class="h4">管理后台</h4><p class="dim" style="margin:6px 0 0;font-size:14.5px;line-height:1.55">连接器配置、MCP 工具管理、审核与上线配置。</p></div>
+  </div>
+  <div class="alert info" style="margin-top:18px;font-size:15.5px">原则：<b>开发负责创建，工作负责运行</b>；产物必须经过审核、上线成为实例后，用户才能激活使用。ERP 继续负责交易、流程、数据与权限，灵基把自然语言需求转化为可执行的业务操作。</div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="4" data-section-label="支持性工作" data-deck-label="4.3 苍穹应用开发 环境准备与授权">
+  <div class="kicker">4.3 · 苍穹应用开发</div>
+  <h3 class="h3 mt-s">step1 准备 EPR 环境 · step2 配置授权</h3>
+  <div class="figure-grid">
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219105156.png" alt="step1 准备 EPR 环境"></div><figcaption>step1 准备 EPR 环境</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219110258.png" alt="step2 配置第三方应用授权"></div><figcaption>step2 配置第三方应用授权</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219113909.png" alt="open API 第三方应用"></div><figcaption>step2 进入开放服务云 · 第三方应用</figcaption></figure>
+  </div>
+  <div class="grid g2" style="gap:22px;margin-top:20px">
+    <div class="card card-soft"><h4 class="h4">step1 · 准备 EPR 环境</h4><p class="dim" style="margin:6px 0 0;font-size:14.5px;line-height:1.55">个人中心 → 设置 → 开发配置 → 新增；填写名称、类型、地址与连接凭证，可管理多套环境。</p></div>
+    <div class="card card-soft"><h4 class="h4">step2 · 配置第三方应用授权</h4><p class="dim" style="margin:6px 0 0;font-size:14.5px;line-height:1.55">先在 ERP 端准备第三方应用，再把信息填回灵基 Build；连接信息与权限准备好，生成的单据才能写入指定开发环境。</p></div>
+  </div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="4" data-section-label="支持性工作" data-deck-label="4.3 苍穹应用开发 授权配置细节">
+  <div class="kicker">4.3 · 苍穹应用开发</div>
+  <h3 class="h3 mt-s">step2 · API 授权与访问策略</h3>
+  <div class="figure-grid" style="grid-template-columns:repeat(2,1fr);max-width:900px;margin-left:auto;margin-right:auto">
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219122431.png" alt="API 授权"></div><figcaption>API 授权：按接口清单配置开发所需接口权限</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219122528.png" alt="API 授权接口"></div><figcaption>API 授权：开发接口及配套能力</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219122914.png" alt="访问策略"></div><figcaption>访问策略：配置认证选项与认证密钥</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219123406.png" alt="访问策略保存"></div><figcaption>访问策略：确认并保存</figcaption></figure>
+  </div>
+  <div class="alert info" style="margin-top:18px;font-size:15.5px">认证方式与密钥需与稍后在客户端填写的连接信息相互对应；配置时与社区文档和当前环境保持一致。</div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="4" data-section-label="支持性工作" data-deck-label="4.3 苍穹应用开发 连接与生成表单">
+  <div class="kicker">4.3 · 苍穹应用开发</div>
+  <h3 class="h3 mt-s">step3–step6 · 连接、生成与迭代</h3>
+  <div class="figure-grid" style="grid-template-columns:repeat(2,1fr);max-width:900px;margin-left:auto;margin-right:auto">
+    <figure class="figure fit-h"><div class="figure-box"><img src="./assets/Pasted image 20261219123824.png" alt="step3 填写客户端链接信息"></div><figcaption>step3 填写客户端链接信息 · 测试连接</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219124302.png" alt="step4 选择目标应用与扩展范围"></div><figcaption>step4 选择目标应用与扩展范围</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219124746.png" alt="step5 生成销售报价表单"></div><figcaption>step5 生成销售报价表单（AI 确认基础资料应用方式）</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219124940.png" alt="step6 预览表单并迭代调整"></div><figcaption>step6 预览表单并迭代调整</figcaption></figure>
+  </div>
+  <div class="alert info" style="margin-top:18px;font-size:15px">step3 填写环境地址、数据中心、第三方应用 ID 与认证密钥，测试连接后设为默认环境（管理员亦可在管理后台统一配置）；step4–6 复制提示词 → 生成表单 → 预览并迭代，右侧展示表单、实体及插件等产物信息。</div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="4" data-section-label="支持性工作" data-deck-label="4.3 技能开发 概念与分发">
+  <div class="kicker">4.3 · 技能开发</div>
+  <h3 class="h3 mt-s">把专业能力封装成可复用模块</h3>
+  <div class="grid g2 mt-m" style="gap:26px;align-items:start">
+    <div class="card card-accent"><h4 class="h4">通用技能</h4><p class="dim" style="margin:8px 0 0;font-size:16px;line-height:1.65">不依赖外部业务系统，围绕用户提供的文件展开。案例：合同风险审查——支持 PDF / Word，提取合同主体、金额、有效期、关键条款，识别风险并按等级输出位置说明与修改建议。</p></div>
+    <div class="card card-accent"><h4 class="h4">非通用技能</h4><p class="dim" style="margin:8px 0 0;font-size:16px;line-height:1.65">依赖 ERP 连接器提供的 MCP 工具访问业务数据。案例：销售订单查询——按客户名称、日期范围、订单状态组合查询，条件不完整或有歧义时主动追问澄清。</p></div>
+  </div>
+  <div class="grid g2" style="gap:22px;margin-top:22px">
+    <div class="card card-soft"><h4 class="h4">个人自用</h4><p class="dim" style="margin:6px 0 0;font-size:15.5px;line-height:1.6">免审核，仅创建者使用。</p></div>
+    <div class="card card-soft"><h4 class="h4">企业分发</h4><p class="dim" style="margin:6px 0 0;font-size:15.5px;line-height:1.6">进入管理员审核流程，通过后成为租户内共享技能。</p></div>
+  </div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="4" data-section-label="支持性工作" data-deck-label="4.3 技能开发 操作流程">
+  <div class="kicker">4.3 · 技能开发</div>
+  <h3 class="h3 mt-s">操作流程 · 从创建到调用</h3>
+  <div class="figure-grid">
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219125242.png" alt="step1 新建会话"></div><figcaption>step1 新建会话 · 粘贴提示词</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219131817.png" alt="step2 技能详情"></div><figcaption>step2 产物卡片 · 查看技能详情</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219132021.png" alt="step3 测试与提交"></div><figcaption>step3 本地 / 沙箱测试 · 提交</figcaption></figure>
+  </div>
+  <div class="figure-grid" style="margin-top:16px">
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219132259.png" alt="step4 工作界面调用"></div><figcaption>step4 工作界面调用技能</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219132405.png" alt="step4 实际调用"></div><figcaption>step4 点击技能入口即可调用</figcaption></figure>
+  </div>
+  <p class="dim2" style="font-size:14.5px;margin-top:14px">本次环境未配置沙箱，因此先提交，再到工作界面演示使用；企业分发进入管理员审核流程，个人自用免审核。</p>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="4" data-section-label="支持性工作" data-deck-label="4.3 智能体开发 创建与配置">
+  <div class="kicker">4.3 · 智能体开发</div>
+  <h3 class="h3 mt-s">把技能组合成面向场景的助手</h3>
+  <div class="figure-grid">
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219132914.png" alt="step1 创建智能体"></div><figcaption>step1 选择智能体开发 · 粘贴提示词</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219133934.png" alt="智能体产物详情"></div><figcaption>产物卡片：基本信息、角色技能与知识</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219134236.png" alt="关联技能配置"></div><figcaption>自动发现并关联销售订单查询技能</figcaption></figure>
+  </div>
+  <div class="alert info" style="margin-top:18px;font-size:15.5px">系统会分析智能体的业务目标，并查找能够支持这项任务的已有技能；<b>开发之前要先准备好相应能力</b>。演示中创建的「销售订单助手」自动关联了前面创建的销售订单查询技能。</div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="4" data-section-label="支持性工作" data-deck-label="4.3 智能体开发 发布上线与关系">
+  <div class="kicker">4.3 · 智能体开发</div>
+  <h3 class="h3 mt-s">发布 · 审核 · 上线，以及技能与智能体的关系</h3>
+  <div class="figure-grid">
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219134435.png" alt="step2 发布提交"></div><figcaption>step2 发布提交 · 管理员审核</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219134533.png" alt="step3 上线"></div><figcaption>step3 资源管理 → 智能体菜单上线</figcaption></figure>
+    <figure class="figure"><div class="figure-box"><img src="./assets/Pasted image 20261219134708.png" alt="上线实例"></div><figcaption>创建实例后用户端可点击激活使用</figcaption></figure>
+  </div>
+  <div class="alert good" style="margin-top:18px;font-size:16.5px">技能与智能体的关系：<b>技能是一项手艺，智能体是一个会用多门手艺完成整件事的岗位</b>。审核通过后，还需进入资源管理中的智能体菜单完成上线（创建实例），用户端才能点击激活使用。</div>
+</section>
+</div>
+
+<!-- ===================== 板块 5 ===================== -->
+<div class="scroll-frame">
+<section class="slide center tc deco-ambient-purple" data-section="5" data-section-label="实习体会" data-deck-label="Section 05">
+  <div>
+    <div class="kicker">Section 05</div>
+    <h1 class="h1">实习体会</h1>
+    <div class="divider-accent"></div>
+    <p class="lede">业务场景认知 · 交付规范 · 团队要求</p>
+  </div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="5" data-section-label="实习体会" data-deck-label="5 实习体会">
+  <div class="kicker">5 · 实习体会</div>
+  <h3 class="h3 mt-s">本阶段最大的收获</h3>
+  <div class="grid g3 mt-m" style="gap:22px;align-items:start">
+    <div class="card card-accent"><h4 class="h4">业务场景认知</h4><p class="dim" style="margin:8px 0 0;font-size:15.5px;line-height:1.65">对实际业务场景中的 ERP 实施服务有了初步认识：学校偏知识与技术本身，工作中还需关注文档规范、交付流程、业务场景和团队协作。</p></div>
+    <div class="card card-accent"><h4 class="h4">交付规范意识</h4><p class="dim" style="margin:8px 0 0;font-size:15.5px;line-height:1.65">通过验收文档整理，认识到一份交付资料不仅要内容完整，细节上也要符合实际交付要求。</p></div>
+    <div class="card card-accent"><h4 class="h4">结合方向与团队要求</h4><p class="dim" style="margin:8px 0 0;font-size:15.5px;line-height:1.65">通过灵基学习，初步理解 ERP 与 AI 智能体结合方向，以及数据分析 / Python 开发在实施服务链路中的作用；感受到团队在工作规范和业务理解上的要求。</p></div>
+  </div>
+  <div class="alert info" style="margin-top:24px;font-size:16.5px">希望后续能在实际项目中继续学习。</div>
+</section>
+</div>
+
+<!-- ===================== 板块 6 ===================== -->
+<div class="scroll-frame">
+<section class="slide center tc deco-ambient-purple" data-section="6" data-section-label="下一步计划" data-deck-label="Section 06">
+  <div>
+    <div class="kicker">Section 06</div>
+    <h1 class="h1">下一步计划</h1>
+    <div class="divider-accent"></div>
+    <p class="lede">短期计划 · 中期计划</p>
+  </div>
+</section>
+</div>
+
+<div class="scroll-frame">
+<section class="slide" data-section="6" data-section-label="下一步计划" data-deck-label="6 短期与中期计划">
+  <div class="kicker">6 · 下一步计划</div>
+  <h3 class="h3 mt-s">短期与中期</h3>
+  <div class="grid g2 mt-m" style="gap:28px;align-items:start">
+    <div class="card"><h4 class="h4">短期计划</h4>
+      <ul class="stack" style="padding-left:20px;color:var(--text-2);font-size:17px;line-height:1.75;margin-top:12px">
+        <li>补齐灵基产品线学习，形成学习笔记、问题清单和产品学习摘要</li>
+        <li>继续整理数据分析相关学习内容，尝试形成可展示的学习产出</li>
+        <li>结合验收文档和流程图工作，进一步熟悉公司实施服务流程</li>
+      </ul>
+    </div>
+    <div class="card"><h4 class="h4">中期计划</h4>
+      <ul class="stack" style="padding-left:20px;color:var(--text-2);font-size:17px;line-height:1.75;margin-top:12px">
+        <li>明确数据分析 / Python 开发在现有产品线中的切入方向：数据整理与核对、报表分析、接口数据流支持、测试与文档配合等</li>
+        <li>希望在开发部参与实际项目，逐步承担开发与数据支持工作，为团队带来实际价值</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- ===================== 致谢 ===================== -->
+<div class="scroll-frame">
+<section class="slide center tc" data-section="" data-deck-label="Thanks">
+  <div>
+    <h1 class="h1 gradient-text">谢谢</h1>
+    <p class="lede">12-16 实习汇报 —— 业务认知 · 工具学习 · 支持性工作 · 阶段体会与计划</p>
+  </div>
+</section>
+</div>
+
+</deck-stage>
+
+<!-- 顶部板块 Tab 栏 -->
+<nav class="section-tabs" id="sectionTabs" aria-label="章节导航">
+  <div class="brand" id="tabsBrand">标题</div>
+  <div class="tabs"></div>
+</nav>
+
+<!-- 右下角导航胶囊：‹ 当前 / 总数 › -->
+<nav class="deck-nav" id="deckNav" aria-label="翻页">
+  <button class="nav-btn" id="navPrev" type="button" aria-label="上一页">‹</button>
+  <span class="nav-count"><span class="cur" id="counterCur">1</span><span class="sep"> / </span><span id="counterTotal">1</span></span>
+  <button class="nav-btn" id="navNext" type="button" aria-label="下一页">›</button>
+</nav>
+
+<!-- 滚动版由内置导航脚本驱动，不加载 runtime.js -->
+<script>
+/* ===== Tab 滚动高亮 + 滚动渐显（scroll.html） ===== */
+(function(){
+  var slides = Array.from(document.querySelectorAll('.slide'));
+  var tabs = document.getElementById('sectionTabs');
+  var tabsContainer = tabs ? tabs.querySelector('.tabs') : null;
+  var brandEl = document.getElementById('tabsBrand');
+  if(!slides.length || !tabs) return;
+
+  // --- 收集板块 ---
+  var sections = [];
+  slides.forEach(function(s){
+    var sec = s.getAttribute('data-section');
+    var label = s.getAttribute('data-section-label');
+    if(sec && label && !sections.some(function(x){return x.id===sec;})) sections.push({id:sec,label:label});
+  });
+  if(tabsContainer && sections.length){
+    tabsContainer.innerHTML = sections.map(function(s){
+      return '<button type="button" class="tab" data-section="'+s.id+'">'+s.label+'</button>';
+    }).join('');
+    tabsContainer.querySelectorAll('.tab').forEach(function(t){
+      t.addEventListener('click',function(){
+        var sec = t.getAttribute('data-section');
+        for(var i=0;i<slides.length;i++){
+          if(slides[i].getAttribute('data-section')===sec){
+            slides[i].scrollIntoView({behavior:'smooth',block:'start'});
+            break;
+          }
+        }
+      });
+    });
+  }
+  if(brandEl){
+    var coverTitle = document.querySelector('[data-deck-label="Cover"] .h1')?.textContent?.trim();
+    if(coverTitle) brandEl.textContent = coverTitle.split(/[<\\n]/)[0].trim();
+  }
+
+  // --- 滚动高亮当前板块 ---
+  function setActive(sec){
+    if(tabsContainer){
+      tabsContainer.querySelectorAll('.tab').forEach(function(t){
+        t.classList.toggle('active', t.getAttribute('data-section')===sec);
+      });
+    }
+  }
+  var ticking = false;
+  function onScroll(){
+    if(ticking) return;
+    ticking = true;
+    requestAnimationFrame(function(){
+      ticking = false;
+      var probe = window.innerHeight * 0.34;
+      var current = '';
+      for(var i=slides.length-1;i>=0;i--){
+        if(slides[i].getBoundingClientRect().top <= probe){
+          current = slides[i].getAttribute('data-section') || '';
+          break;
+        }
+      }
+      setActive(current);
+    });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  // --- 滚动渐显 ---
+  if('IntersectionObserver' in window){
+    document.body.classList.add('js-reveal');
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('revealed'); io.unobserve(e.target); }
+      });
+    }, {rootMargin:'0px 0px -12% 0px', threshold:0.06});
+    slides.forEach(function(s){ io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

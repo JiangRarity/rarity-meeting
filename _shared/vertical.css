@@ -1,0 +1,102 @@
+/* vertical.css — 竖屏（手机）连续滚动适配
+ * 仅作用于 body.scroll-page；deck.html 横向版不受影响。
+ * 思路：不再整页 scale（1920→390 会把正文压到 4px），改为流式重排。 */
+
+@media (max-width: 900px) {
+  body.scroll-page { padding-top: 52px; background: var(--bg-soft); }
+  body.scroll-page deck-stage { padding: 0 0 32px; gap: 12px; }
+
+  /* 页框：占满视口宽，高度由内容决定，去掉投影更清爽 */
+  body.scroll-page .scroll-frame {
+    width: 100vw !important;
+    height: auto !important;
+    border-radius: 0;
+    box-shadow: 0 1px 0 rgba(155, 135, 201, .12);
+  }
+  body.scroll-page .slide {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    transform: none !important;
+    padding: 40px 20px 44px !important;
+    min-height: 0 !important;
+  }
+  /* 章节过渡页给一点呼吸高度 */
+  body.scroll-page .slide.center.tc { min-height: 46vh; justify-content: center; }
+
+  /* 字号：clamp 兜底，标题不溢出、正文不小于 14px */
+  body.scroll-page .slide .kicker,
+  body.scroll-page .slide .eyebrow { font-size: 11px !important; letter-spacing: .1em; }
+  body.scroll-page .slide .h1 { font-size: clamp(26px, 7.2vw, 34px) !important; line-height: 1.15 !important; }
+  body.scroll-page .slide .h1[style] { font-size: clamp(32px, 11vw, 52px) !important; }
+  body.scroll-page .slide .h2 { font-size: clamp(20px, 5.6vw, 26px) !important; line-height: 1.25 !important; }
+  body.scroll-page .slide .h3 { font-size: clamp(17px, 4.6vw, 21px) !important; }
+  body.scroll-page .slide h4,
+  body.scroll-page .slide .h4 { font-size: 16px !important; }
+  body.scroll-page .slide .lede { font-size: 15px !important; line-height: 1.6 !important; max-width: 100%; }
+  body.scroll-page .slide .dim,
+  body.scroll-page .slide p { font-size: 14px; line-height: 1.6; }
+  body.scroll-page .slide .note-line { font-size: 13px !important; }
+  body.scroll-page .slide .stat-number { font-size: 32px !important; }
+  body.scroll-page .slide .stat-unit { font-size: 14px !important; }
+  body.scroll-page .slide .output-number { font-size: 30px !important; }
+  body.scroll-page .slide .metric-line { font-size: 15px !important; }
+
+  /* 网格全部收成单列 */
+  body.scroll-page .slide .grid.g2,
+  body.scroll-page .slide .grid.g3,
+  body.scroll-page .slide .grid.g4,
+  body.scroll-page .slide .steps,
+  body.scroll-page .slide .steps.five,
+  body.scroll-page .slide .matrix,
+  body.scroll-page .slide .matrix.five,
+  body.scroll-page .slide .figure-grid,
+  body.scroll-page .slide .figure-row,
+  body.scroll-page .slide .vs { grid-template-columns: 1fr !important; gap: 14px; }
+  body.scroll-page .slide .vs .mid { display: none; }
+  body.scroll-page .slide .matrix { --cols: 1 !important; }
+
+  /* 流程图转纵向 */
+  body.scroll-page .slide .flow {
+    flex-direction: column !important;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  body.scroll-page .slide .flow .arr { transform: rotate(90deg); font-size: 16px; }
+  body.scroll-page .slide .flow .node { width: 100%; padding: 14px 16px; }
+
+  /* 卡片与提示块 */
+  body.scroll-page .slide .card { padding: 16px 18px; }
+  body.scroll-page .slide .alert { font-size: 14px !important; padding: 16px 18px; margin-top: 14px; }
+  body.scroll-page .slide .alert h3 { font-size: 17px !important; margin-bottom: 6px; }
+  body.scroll-page .slide .alert p { margin: 6px 0; }
+  body.scroll-page .slide .step { padding: 18px 18px; }
+  body.scroll-page .slide .step h4 { margin: 12px 0 6px; }
+
+  /* 表格：横向滚动，不压缩字号 */
+  body.scroll-page .slide .table-wrap { padding: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  body.scroll-page .slide .t { font-size: 13px; min-width: 560px; }
+  body.scroll-page .slide .t.dense { font-size: 12.5px; }
+  body.scroll-page .slide .t th,
+  body.scroll-page .slide .t td { padding: 9px 10px; }
+
+  /* 代码：横向滚动，不再缩到不可读 */
+  body.scroll-page .slide .code-wrap { padding: 14px 14px; overflow-x: auto; }
+  body.scroll-page .slide .code-wrap code { font-size: 11.5px; line-height: 1.55; }
+  body.scroll-page .slide .code-wrap.compact-code code { font-size: 11px; }
+  body.scroll-page .slide .code-meta { gap: 8px; margin: 10px 0 12px; }
+  body.scroll-page .slide .pill { font-size: 11px; padding: 3px 9px; }
+
+  /* 图片：容器仍 16:9，整幅可读 */
+  body.scroll-page .slide .figure { gap: 10px; margin-top: 4px; }
+  body.scroll-page .slide .figure img { width: 100%; max-height: none; }
+  body.scroll-page .slide .figure-missing { width: 100%; padding: 16px; gap: 8px; }
+  body.scroll-page .slide .figure-missing .fm-desc { font-size: 13px; }
+  body.scroll-page .slide .figure figcaption { font-size: 12.5px; }
+
+  /* 顶部 Tab：可横向滑动，不换行 */
+  body.scroll-page .section-tabs { height: 52px; padding: 0 12px; }
+  body.scroll-page .section-tabs .tabs { overflow-x: auto; max-width: 100%; }
+  body.scroll-page .section-tabs .tab { flex: none; padding: 15px 10px; font-size: 12.5px; white-space: nowrap; }
+}

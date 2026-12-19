@@ -1,0 +1,139 @@
+/* reading.css — 连续阅读流（仅 scroll.html）
+ * 目标：不是“一张张 16:9 卡片”，而是像网页文章一样从上往下读。
+ * - 居中单栏 max-width 1160px（比 PPT 宽，减少两侧空白，更像网页）
+ * - 无卡片边框与阴影；封面直接融入页面背景（与 --bg 同色）
+ * - 顶部 Tab 栏常驻（不隐藏）
+ * - 章节过渡页压成标题条
+ * - 相邻两段合计 56px 留白
+ * - 滚动到视口时内容上浮渐显 */
+
+body.scroll-page { background: var(--bg); }
+
+body.scroll-page deck-stage {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  background: var(--bg) !important;
+}
+
+body.scroll-page .scroll-frame {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  padding: 28px 0 !important;      /* 相邻两段 = 28 + 28 = 56px */
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+}
+body.scroll-page .scroll-frame:first-child { padding-top: 96px !important; }
+body.scroll-page .scroll-frame:last-child { padding-bottom: 96px !important; }
+
+/* 每段：居中单栏，去掉页面“画布”感 */
+body.scroll-page .slide {
+  position: relative !important;
+  inset: auto !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: 1160px;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 auto !important;
+  padding: 0 32px !important;
+  transform: none !important;
+  opacity: 1;                 /* 兜底 base.css 的 .slide{opacity:0}，避免脚本失效时白屏 */
+  pointer-events: auto;
+  overflow: visible !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  scroll-margin-top: 84px;    /* 点击 Tab 跳转时留出顶部 Tab 栏高度 */
+}
+body.scroll-page .slide.deco-ambient-purple::before,
+body.scroll-page .slide.deco-soft-gradient::before { content: none !important; }
+
+/* 滚动渐显（JS 加 .js-reveal，避免脚本失效时白屏） */
+body.scroll-page.js-reveal .slide {
+  opacity: 0;
+  transform: translateY(26px) !important;
+  transition: opacity .65s var(--ease), transform .65s var(--ease);
+}
+body.scroll-page.js-reveal .slide.revealed {
+  opacity: 1;
+  transform: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.scroll-page.js-reveal .slide { opacity: 1; transform: none !important; }
+}
+
+/* 阅读尺度字号 */
+body.scroll-page .slide .h1 { font-size: 42px !important; line-height: 1.2 !important; margin: 0 0 14px !important; }
+body.scroll-page .slide .h2 { font-size: 32px !important; line-height: 1.28 !important; margin: 0 0 18px !important; }
+body.scroll-page .slide .h3 { font-size: 22px !important; line-height: 1.35 !important; }
+body.scroll-page .slide h4,
+body.scroll-page .slide .h4 { font-size: 17px !important; }
+body.scroll-page .slide .lede { font-size: 19px !important; line-height: 1.7 !important; max-width: 72ch; }
+body.scroll-page .slide p,
+body.scroll-page .slide li { font-size: 17px; line-height: 1.78; }
+body.scroll-page .slide .kicker,
+body.scroll-page .slide .eyebrow { font-size: 12px !important; letter-spacing: .12em; }
+body.scroll-page .slide .note-line { font-size: 14px !important; margin-top: 14px !important; }
+
+/* 封面：滚动版融入页面背景（与 --bg 同色），不铺 cover 底图 / 遮罩 */
+body.scroll-page .slide[data-deck-label="Cover"] { padding: 24px 32px 8px !important; background: transparent !important; }
+body.scroll-page .slide[data-deck-label="Cover"] .cover-bg,
+body.scroll-page .slide[data-deck-label="Cover"] .cover-scrim { display: none !important; }
+body.scroll-page .slide[data-deck-label="Cover"] .h1 { font-size: 54px !important; line-height: 1.16 !important; }
+body.scroll-page .slide[data-deck-label="Cover"] .lede { font-size: 20px !important; }
+
+/* 章节过渡页 → 一条标题 + 一条渐隐横线 */
+body.scroll-page .slide.center.tc {
+  display: block !important;
+  text-align: left !important;
+  min-height: 0 !important;
+  padding: 44px 32px 0 !important;
+}
+body.scroll-page .slide.center.tc > div { max-width: 1160px !important; margin: 0 auto !important; text-align: left; }
+body.scroll-page .slide.center.tc .h1 { font-size: 30px !important; display: inline !important; line-height: 1.35 !important; }
+body.scroll-page .slide.center.tc .divider-accent {
+  width: 100% !important;
+  height: 1px !important;
+  border-radius: 0 !important;
+  margin: 16px 0 14px !important;
+  background: linear-gradient(90deg, #B5A2D6, rgba(181, 162, 214, 0)) !important;
+}
+body.scroll-page .slide.center.tc .lede { font-size: 16px !important; margin: 0 !important; color: var(--text-3); }
+
+/* 结语页保留居中收束 */
+body.scroll-page .slide[data-deck-label="Thanks"] { text-align: center !important; padding: 56px 32px 72px !important; }
+body.scroll-page .slide[data-deck-label="Thanks"] .h1 { font-size: 56px !important; display: block !important; }
+body.scroll-page .slide[data-deck-label="Thanks"] .lede { margin: 12px auto 0 !important; }
+
+/* 网格：在单栏里不硬塞 4–5 列 */
+body.scroll-page .slide .grid.g4 { grid-template-columns: repeat(2, 1fr); }
+body.scroll-page .slide .steps,
+body.scroll-page .slide .steps.five { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+body.scroll-page .slide .matrix,
+body.scroll-page .slide .matrix.five { --cols: 3 !important; }
+
+/* 表格与代码：整幅可读，超宽横向滑动 */
+body.scroll-page .slide .table-wrap { padding: 0; overflow-x: auto; }
+body.scroll-page .slide .t { font-size: 15px; }
+body.scroll-page .slide .code-wrap { margin-top: 18px; }
+body.scroll-page .slide .code-wrap code { font-size: 14.5px; }
+
+/* 图片与占位框：尊重原比例，单栏内尽量放大 */
+body.scroll-page .slide .figure { margin-top: 18px; }
+body.scroll-page .slide .figure img { width: auto; max-width: 100%; max-height: 640px; }
+body.scroll-page .slide .figure-missing { width: 100%; max-width: 900px; }
+body.scroll-page .slide .figure-grid { grid-template-columns: repeat(3, 1fr); }
+body.scroll-page .slide .figure-row { grid-template-columns: 1.05fr 1fr; gap: 32px; }
+
+/* 卡片轻微化，避免“方块摞方块” */
+body.scroll-page .slide .card { box-shadow: none; border-color: rgba(155, 135, 201, .16); }
+
+/* 顶部 Tab 栏：滚动版常驻顶部，永不隐藏 */
+body.scroll-page .section-tabs { position: fixed !important; top: 0 !important; }
+body.scroll-page .section-tabs.hidden { opacity: 1 !important; pointer-events: auto !important; }

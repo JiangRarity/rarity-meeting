@@ -1,0 +1,119 @@
+/* theme: violet-gray — 温柔紫灰 / ins 风 */
+:root{
+  --bg:#FBF9FD;          /* 主背景：偏白的柔紫 */
+  --bg-soft:#F3EFF8;     /* 次背景：稍深紫灰 */
+  --surface:#FFFFFF;     /* 卡片白 */
+  --surface-2:#F5F2FA;   /* 次级卡片 */
+  --border:rgba(155,135,201,.10);
+  --border-strong:rgba(155,135,201,.22);
+  --text-1:#2E2842;      /* 深紫黑 */
+  --text-2:#5E5676;      /* 中紫灰 */
+  --text-3:#9A93AE;      /* 淡紫灰 */
+  --accent:#9B87C9;      /* 主强调：柔紫（ins 风） */
+  --accent-2:#B5A2D6;    /* 辅强调：更柔 */
+  --accent-3:#DDD0EF;    /* 次辅：极柔 */
+  --good:#7AB8A6;        /* 柔青绿 */
+  --warn:#DDB988;        /* 柔琥珀 */
+  --bad:#D19595;         /* 柔珊瑚 */
+  --grad:linear-gradient(135deg,#9B87C9,#B5A2D6 60%,#DDD0EF);
+  --grad-soft:linear-gradient(135deg,#F5F0FF,#FAF5FF 55%,#FDF9FF);
+  --radius:14px;--radius-sm:8px;--radius-lg:22px;
+  --shadow:0 1px 3px rgba(155,135,201,.06),0 4px 16px rgba(155,135,201,.04);
+  --shadow-lg:0 4px 16px rgba(155,135,201,.10),0 20px 48px rgba(155,135,201,.06);
+  --font-sans:'Inter','Noto Sans SC',-apple-system,sans-serif;
+  --font-serif:'Noto Serif SC',Georgia,serif;
+  --font-display:'Noto Serif SC','Crimson Pro',serif;
+  --font-mono:'JetBrains Mono','Fira Code',monospace;
+}
+.card{border:1px solid var(--border);background:var(--surface)}
+.kicker{color:var(--accent);font-weight:600;letter-spacing:.04em}
+h1.title,.h1{font-family:var(--font-display);font-weight:700;letter-spacing:-.02em}
+h2.title,.h2{font-family:var(--font-display);font-weight:700;letter-spacing:-.015em}
+/* 代码块 */
+.code-wrap{background:#2B2640}
+.code-wrap .kw{color:#C4B5FD}
+.code-wrap .fn{color:#9DD6FF}
+.code-wrap .str{color:#B3E8C8}
+.code-wrap .cmt{color:#7D7696}
+.code-wrap .num{color:#FFC8A8}
+/* 波形卡 */
+.wave-card{background:var(--surface);border-color:var(--border)}
+/* Alert — 白紫配色统一卡片感 */
+.alert{padding:20px 28px;border-radius:14px;border:1px solid rgba(155,135,201,.18);box-shadow:0 2px 8px rgba(155,135,201,.05);backdrop-filter:blur(4px)}
+.alert.info{background:rgba(155,135,201,.10);color:#4A4264}
+.alert.warn{background:rgba(111,99,150,.12);color:#4A4264;border-color:rgba(111,99,150,.28)}
+.alert.good{background:rgba(181,162,214,.14);color:#3D3356;border-color:rgba(181,162,214,.32)}
+.alert.bad{background:rgba(61,51,86,.10);color:#2E2842;border-color:rgba(61,51,86,.25)}
+.alert b{color:#2E2840;font-weight:700}
+a{color:var(--accent)}
+/* cover — 适配浅色主题（不使用深色背景/深色遮罩） */
+.slide[data-deck-label="Cover"]{background:var(--bg)}
+.slide[data-deck-label="Cover"] .cover-bg .placeholder{
+  background:
+    radial-gradient(58% 54% at 80% 20%,rgba(181,162,214,.30),transparent 70%),
+    radial-gradient(52% 48% at 10% 90%,rgba(155,135,201,.20),transparent 72%),
+    linear-gradient(135deg,#F8F4FE,#FBF9FD 55%,#F2EDF9);
+}
+.slide[data-deck-label="Cover"] .cover-scrim{background:none}
+.slide[data-deck-label="Cover"] .cover-content .h1{color:var(--text-1)}
+.slide[data-deck-label="Cover"] .cover-content .lede{color:var(--text-2)}
+.slide[data-deck-label="Cover"] .cover-content .eyebrow{color:var(--accent)}
+.slide[data-deck-label="Cover"] .cover-content .pill{
+  background:rgba(155,135,201,.10);color:var(--text-2);border:1px solid rgba(155,135,201,.22);
+}
+/* 进度条 */
+.progress-bar span{background:var(--grad)}
+
+/* ======= 章节过渡页 = 统一柔和纯色浅紫灰 ======= */
+/* 所有 deco-ambient-purple 章节页都用同一套浅色，不再深紫夜 */
+.slide.center.tc.deco-ambient-purple{
+  background:var(--bg-soft);
+  color:var(--text-1);
+  /* 顶部装饰条，给章节页一个身份标识 */
+  background-image:linear-gradient(180deg,var(--bg-soft) 0%,var(--bg-soft) 0%),
+    linear-gradient(90deg,transparent 0%,var(--accent-3) 50%,transparent 100%);
+  background-repeat:no-repeat,no-repeat;
+  background-position:0 0,0 0;
+  background-size:auto 100%,100% 4px;
+}
+.slide.center.tc.deco-ambient-purple .h1{color:var(--text-1)}
+.slide.center.tc.deco-ambient-purple .lede{color:var(--text-2)}
+.slide.center.tc.deco-ambient-purple .kicker{color:var(--accent)}
+.slide.center.tc.deco-ambient-purple .divider-accent{background:var(--grad);height:3px;border-radius:3px}
+/* gradient-text 在章节浅色页里正常显示（不是白字白背景） */
+.slide.center.tc.deco-ambient-purple .gradient-text{
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.slide.center.tc.deco-ambient-purple .dim{color:var(--text-2)}
+.slide.center.tc.deco-ambient-purple .dim2{color:var(--text-3)}
+
+/* Thanks 页 — 也统一柔和浅紫灰 */
+/* （已被上面的 deco-ambient-purple 规则覆盖） */
+
+/* ======= Tab 栏 ======= */
+.section-tabs .tab{
+  background:rgba(255,255,255,.82);
+  border:1px solid rgba(155,135,201,.12);
+  color:var(--text-3);
+  backdrop-filter:blur(14px);
+}
+.section-tabs .tab .num{
+  background:var(--text-3);color:#fff;
+}
+.section-tabs .tab:hover{color:var(--text-1);box-shadow:0 4px 14px rgba(155,135,201,.18)}
+.section-tabs .tab.active{
+  background:var(--grad);color:#fff;border-color:transparent;
+  box-shadow:0 6px 22px rgba(155,135,201,.42);
+}
+.section-tabs .tab.active .num{background:rgba(255,255,255,.32);color:#fff}
+.section-tabs .tab.done{color:var(--text-2);background:rgba(255,255,255,.65);border-color:rgba(155,135,201,.16)}
+.section-tabs .tab.done .num{background:rgba(155,135,201,.45);color:#fff}
+
+/* ======= 页码 ======= */
+.slide-counter{
+  background:rgba(255,255,255,.82);
+  border:1px solid rgba(155,135,201,.12);
+  color:var(--text-2);
+  backdrop-filter:blur(14px);
+}
+.slide-counter .cur{color:var(--accent)}
